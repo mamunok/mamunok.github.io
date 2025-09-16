@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF to Word Converter</title>
+</head>
+<body>
+  <h2>PDF to Word Converter</h2>
+  <input type="file" id="fileInput" />
+  <button onclick="convert()">Convert</button>
+  <p id="status"></p>
+  <a id="downloadLink" style="display:none;" download="converted.docx">Download Word File</a>
+
+  <script>
+    async function convert() {
+      const fileInput = document.getElementById('fileInput');
+      if (!fileInput.files.length) {
+        alert("Please select a PDF file first.");
+        return;
+      }
+
+      const file = fileInput.files[0];
+      document.getElementById('status').innerText = "Converting...";
+
+      const formData = new FormData();
+      formData.append("File", file);
+
+      const response = await fetch("https://v2.convertapi.com/convert/pdf/to/docx?Secret=8YBD4BM7slHxXvbbhKaFti4njNU8iiZe", {
+        method: "POST",
+        body: formData
+      });
+
+      const result = await response.json();
+      if (result.Files && result.Files.length > 0) {
+        const link = document.getElementById('downloadLink');
+        link.href = result.Files[0].Url;
+        link.style.display = "block";
+        document.getElementById('status').innerText = "✅ Conversion successful!";
+      } else {
+        document.getElementById('status').innerText = "❌ Conversion failed.";
+      }
+    }
+  </script>
+</body>
+</html>
